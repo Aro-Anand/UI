@@ -688,11 +688,30 @@ def get_topics(grade: str, subject: str, chapter: str) -> List[str]:
     return []
 
 # API Configuration
-API_BASE_URL = "https://devagentguard.vigilnz.com/agent"
+# Read API base URL and health URL from Streamlit secrets
+try:
+    # type: ignore - st.secrets is a dynamic object that pyright doesn't understand
+    api_secrets = st.secrets["api"]  # type: ignore
+    API_BASE_URL = str(api_secrets["base_url"])  # type: ignore
+    HEALTH_ENDPOINT = str(api_secrets["health_url"])  # type: ignore
+except (KeyError, AttributeError, TypeError):
+    st.error("""
+    ⚠️ **API Configuration Missing**
+    
+    Please configure the API URLs in your secrets:
+    1. For local development: Create `.streamlit/secrets.toml` with:
+       ```toml
+       [api]
+       base_url = "https://devagentguard.vigilnz.com/agent"
+       health_url = "https://devagentguard.vigilnz.com/health"
+       ```
+    2. For production: Add the secret in your Streamlit Cloud app settings.
+    """)
+    st.stop()
+
 API_ENDPOINT = f"{API_BASE_URL}/api/v1/content/generate"
 UPLOAD_ENDPOINT = f"{API_BASE_URL}/api/v1/content/upload"
 UPLOADS_LIST_ENDPOINT = f"{API_BASE_URL}/api/v1/content/uploads"
-HEALTH_ENDPOINT = "https://devagentguard.vigilnz.com/health"
 AGENTS_ENDPOINT = f"{API_BASE_URL}/api/v1/agents/"
 
 # Page Configuration
